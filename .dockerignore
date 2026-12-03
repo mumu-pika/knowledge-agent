@@ -1,0 +1,12 @@
+.git
+.env
+**/.venv
+**/.uv-cache
+**/node_modules
+**/.next
+**/dist
+**/target
+**/__pycache__
+**/*.egg-info
+backend/tests
+docs

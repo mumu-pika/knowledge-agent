@@ -1,0 +1,67 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: knowledge
+      POSTGRES_USER: knowledge
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U knowledge -d knowledge"]
+      interval: 5s
+      retries: 12
+    networks: [private]
+  qdrant:
+    image: qdrant/qdrant:v1.19.2
+    volumes: [qdrant_data:/qdrant/storage]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6333"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [private]
+  api:
+    build: ./backend
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "${API_WORKERS:-1}"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      qdrant: {condition: service_healthy}
+    environment:
+      DATABASE_URL: postgresql+psycopg://knowledge:${POSTGRES_PASSWORD}@postgres:5432/knowledge
+      QDRANT_URL: http://qdrant:6333
+      QDRANT_COLLECTION: ${QDRANT_COLLECTION:-knowledge}
+      KNOWLEDGE_AGENT_SESSION_SECRET: ${KNOWLEDGE_AGENT_SESSION_SECRET:?set KNOWLEDGE_AGENT_SESSION_SECRET}
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+      KA_COOKIE_SECURE: ${KA_COOKIE_SECURE:-false}
+      LLM_BASE_URL: ${LLM_BASE_URL:?set LLM_BASE_URL}
+      LLM_MODEL: ${LLM_MODEL:?set LLM_MODEL}
+      LLM_API_KEY: ${LLM_API_KEY:-local-only}
+      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL:?set private EMBEDDING_BASE_URL}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:?set EMBEDDING_MODEL}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-local-only}
+      EMBEDDING_VERSION: ${EMBEDDING_VERSION:-v1}
+      ALLOWED_MODEL_HOSTS: ${ALLOWED_MODEL_HOSTS:?set ALLOWED_MODEL_HOSTS}
+      ALLOW_INTERNAL_MODEL_HTTP: ${ALLOW_INTERNAL_MODEL_HTTP:-false}
+      QUESTION_RUN_BUDGET_SECONDS: ${QUESTION_RUN_BUDGET_SECONDS:-45}
+      MAX_SEARCH_CALLS: ${MAX_SEARCH_CALLS:-2}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-5}
+      DB_MAX_OVERFLOW: ${DB_MAX_OVERFLOW:-10}
+      LOGIN_MAX_FAILURES: ${LOGIN_MAX_FAILURES:-5}
+      LOGIN_WINDOW_SECONDS: ${LOGIN_WINDOW_SECONDS:-60}
+    ports: ["127.0.0.1:8000:8000"]
+    networks: [private]
+  web:
+    build:
+      context: .
+      dockerfile: frontend/apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+        NEXT_PUBLIC_DEMO_LOGIN: ${NEXT_PUBLIC_DEMO_LOGIN:-false}
+    ports: ["127.0.0.1:3000:3000"]
+    depends_on: [api]
+    networks: [private]
+volumes:
+  postgres_data:
+  qdrant_data:
+networks:
+  private:

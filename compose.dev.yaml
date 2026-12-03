@@ -1,0 +1,74 @@
+# Use with compose.yaml: docker compose -f compose.yaml -f compose.dev.yaml watch
+# Watch builds and starts the stack, then syncs source changes while it runs.
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:15432:5432"
+
+  api:
+    command:
+      - uvicorn
+      - app.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8000"
+      - --reload
+      - --reload-dir
+      - /app/app
+    develop:
+      watch:
+        - action: sync
+          path: ./backend/app
+          target: /app/app
+          initial_sync: true
+        - action: sync
+          path: ./backend/migrations
+          target: /app/migrations
+          initial_sync: true
+        - action: rebuild
+          path: ./backend/requirements.lock
+        - action: rebuild
+          path: ./backend/alembic.ini
+
+  web:
+    build:
+      dockerfile: frontend/apps/web/Dockerfile.dev
+    command:
+      - pnpm
+      - --filter
+      - "@knowledge-agent/web"
+      - exec
+      - next
+      - dev
+      - --hostname
+      - 0.0.0.0
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+      NEXT_PUBLIC_DEMO_LOGIN: ${NEXT_PUBLIC_DEMO_LOGIN:-false}
+    develop:
+      watch:
+        - action: sync
+          path: ./frontend/apps/web/app
+          target: /repo/frontend/apps/web/app
+          initial_sync: true
+        - action: sync
+          path: ./frontend/packages/ui/src
+          target: /repo/frontend/packages/ui/src
+          initial_sync: true
+        - action: sync
+          path: ./frontend/packages/api-client/src
+          target: /repo/frontend/packages/api-client/src
+          initial_sync: true
+        - action: rebuild
+          path: ./frontend/pnpm-lock.yaml
+        - action: rebuild
+          path: ./frontend/apps/web/package.json
+        - action: rebuild
+          path: ./frontend/packages/ui/package.json
+        - action: rebuild
+          path: ./frontend/packages/api-client/package.json
+        - action: rebuild
+          path: ./frontend/apps/web/next.config.ts
+        - action: rebuild
+          path: ./frontend/apps/web/postcss.config.mjs

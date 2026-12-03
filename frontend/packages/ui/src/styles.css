@@ -1,0 +1,237 @@
+@import "./theme.css";
+
+:root {
+  font-family: Inter, "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  color: var(--foreground);
+  background: var(--background);
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+*, ::before, ::after { box-sizing: border-box; }
+body { margin: 0; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+button:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+button, input { transition: background-color .15s ease, border-color .15s ease; }
+@media (prefers-reduced-motion: reduce) {
+  button, input { transition: none; }
+}
+
+.ka-brand {
+  display: grid;
+  grid-auto-flow: column;
+  place-content: center;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 11px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -.09em;
+}
+.ka-brand span { opacity: .75; }
+
+.ka-login-shell, .ka-loading {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: radial-gradient(ellipse at 50% 0%, var(--accent), transparent 54%), var(--background);
+}
+.ka-loading { color: var(--muted-foreground); }
+.ka-login {
+  width: min(100%, 420px);
+  padding: clamp(24px, 6vw, 36px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: 0 22px 64px #111b1420;
+}
+.ka-login-header, .ka-header-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ka-login h1 { margin: 21px 0 4px; font-size: clamp(24px, 5vw, 30px); line-height: 1.15; letter-spacing: -.04em; }
+.ka-login p { margin: 0 0 28px; color: var(--muted-foreground); font-size: 14px; }
+.ka-field { display: grid; gap: 7px; margin: 17px 0; font-size: 14px; font-weight: 600; }
+.ka-field > input, .ka-password-control {
+  width: 100%;
+  height: 44px;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.ka-field > input, .ka-password-control input { padding-inline: 12px; font-size: 14px; font-weight: 400; }
+.ka-field > input:hover, .ka-password-control:hover { background: var(--accent); }
+.ka-field > input:focus, .ka-password-control:focus-within { border-color: var(--ring); }
+.ka-password-control input { height: 100%; background: transparent; }
+.ka-password-control input:focus-visible { outline: 0; }
+.ka-password-control input::-ms-reveal { display: none; }
+.ka-login-submit { width: 100%; height: 44px; margin-top: 6px; }
+.ka-login small { display: block; margin-top: 20px; text-align: center; color: var(--muted-foreground); font-size: 12px; }
+.ka-login-alert {
+  position: fixed;
+  z-index: 60;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  transform: translateX(-50%);
+  box-shadow: 0 12px 32px #111b1420;
+}
+.ka-login-inline-error { margin: 12px 0; }
+[data-slot="alert"] { border-color: var(--border); }
+
+.ka-shell { display: flex; height: 100dvh; overflow: hidden; }
+.ka-sidebar {
+  width: 250px;
+  flex: 0 0 250px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 16px 12px;
+  border-right: 1px solid var(--border);
+  background: var(--background);
+}
+.ka-sidebar-brand { display: flex; align-items: center; gap: 10px; padding: 0 4px 20px; }
+.ka-sidebar-brand strong { font-size: 14px; letter-spacing: -.02em; }
+.ka-sidebar-brand .ka-sidebar-toggle { margin-left: auto; }
+.ka-sidebar-collapsed .ka-sidebar { display: none; }
+.ka-sidebar-toggle, .ka-conversation-more, .ka-conversation-edit button,
+.ka-message-actions button {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted-foreground);
+}
+.ka-sidebar-toggle:hover, .ka-conversation-more:hover, .ka-conversation-more[aria-expanded="true"],
+.ka-conversation-edit button:hover, .ka-message-actions button:hover, .ka-feedback button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--foreground);
+}
+.ka-new, .ka-sidebar > button:not(.ka-new), .ka-messages > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 39px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 600;
+}
+.ka-new:hover, .ka-sidebar > button:not(.ka-new):hover, .ka-messages > button:hover { background: var(--accent); }
+.ka-sidebar-label { margin: 23px 9px 8px; color: var(--muted-foreground); font-size: 12px; font-weight: 600; }
+.ka-sidebar nav { display: grid; gap: 3px; min-height: 0; overflow-y: auto; padding: 2px; }
+.ka-conversation-row { display: flex; align-items: center; min-height: 40px; border-radius: 8px; }
+.ka-conversation-row:hover, .ka-conversation-row.ka-selected { background: var(--accent); }
+.ka-conversation-open {
+  min-width: 0;
+  flex: 1;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted-foreground);
+  text-align: left;
+  font-size: 14px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ka-selected .ka-conversation-open { color: var(--foreground); font-weight: 650; }
+.ka-conversation-more { margin-right: 4px; }
+.ka-conversation-edit { display: flex; align-items: center; gap: 3px; width: 100%; padding: 4px; }
+.ka-conversation-edit input { min-width: 0; flex: 1; padding: 6px; border: 1px solid var(--input); border-radius: 6px; background: var(--surface); font-size: 13px; }
+.ka-sidebar-footer { margin-top: auto; padding-top: 13px; border-top: 1px solid var(--border); }
+.ka-account { display: flex; align-items: center; gap: 10px; padding: 6px 8px; }
+.ka-avatar { display: grid; place-items: center; flex: 0 0 32px; height: 32px; border-radius: 9px; background: var(--accent); font-size: 13px; font-weight: 700; }
+.ka-account div { min-width: 0; }
+.ka-account strong, .ka-account small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ka-account strong { font-size: 13px; }
+.ka-account small { margin-top: 2px; color: var(--muted-foreground); font-size: 12px; }
+.ka-logout { width: 100%; margin-top: 7px; padding: 9px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--muted-foreground); text-align: left; font-size: 13px; }
+.ka-logout:hover { background: var(--accent); }
+
+.ka-main { min-width: 0; flex: 1; display: flex; flex-direction: column; background: var(--surface); }
+.ka-main header {
+  min-height: 62px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 10px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.ka-header-title { min-width: 0; display: flex; align-items: center; gap: 10px; }
+.ka-main header h1 { min-width: 0; margin: 0; font-size: 15px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ka-header-actions { flex-shrink: 0; }
+.ka-status { color: var(--muted-foreground); font-size: 12px; }
+.ka-messages { flex: 1; min-height: 0; overflow-y: auto; padding: 28px max(24px, calc((100% - 780px) / 2)); }
+.ka-messages > button { margin: 0 auto 22px; }
+.ka-empty { min-height: 100%; display: grid; place-items: center; text-align: center; }
+.ka-empty h2 { margin: 0; font-size: clamp(24px, 4vw, 34px); font-weight: 650; letter-spacing: -.035em; }
+.ka-message { margin-bottom: 29px; }
+.ka-message-role { margin-bottom: 8px; color: var(--muted-foreground); font-size: 12px; font-weight: 650; }
+.ka-message p { margin: 0; font-size: 15px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ka-user { width: fit-content; max-width: 88%; margin-left: auto; padding: 11px 15px; border: 1px solid var(--border); border-radius: 14px; background: var(--accent); }
+.ka-answer-status { display: inline-block; margin-bottom: 7px; color: var(--muted-foreground); font-size: 13px; font-weight: 650; }
+.ka-citations, .ka-message-actions, .ka-feedback { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.ka-citations { margin-top: 13px; }
+.ka-citations button { display: flex; align-items: center; gap: 6px; max-width: 100%; padding: 6px 9px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); font-size: 13px; text-align: left; }
+.ka-citations button:hover { background: var(--accent); border-color: var(--input); }
+.ka-citations svg { flex-shrink: 0; }
+.ka-citations span { overflow-wrap: anywhere; }
+.ka-message-actions { margin-top: 10px; }
+.ka-thinking, .ka-error { width: min(calc(100% - 48px), 780px); margin: 0 auto 9px; font-size: 13px; }
+.ka-thinking { display: flex; align-items: center; gap: 8px; color: var(--muted-foreground); }
+.ka-error { padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--background); color: var(--destructive); }
+.ka-compose-wrap { width: min(calc(100% - 48px), 790px); margin: 0 auto 15px; }
+.ka-compose { display: flex; align-items: flex-end; gap: 10px; min-height: 56px; padding: 6px 7px 6px 14px; border: 1px solid var(--input); border-radius: 14px; background: var(--surface); }
+.ka-compose:focus-within { outline: 2px solid var(--ring); outline-offset: 1px; }
+.ka-compose textarea { min-width: 0; min-height: 42px; max-height: 180px; flex: 1; padding: 10px 0; border: 0; outline: 0; resize: none; background: transparent; font-size: 15px; line-height: 1.5; }
+.ka-compose textarea::placeholder, .ka-compose-hint { color: var(--muted-foreground); }
+.ka-compose button { display: grid; place-items: center; flex: 0 0 42px; height: 42px; padding: 0; border: 0; border-radius: 10px; background: var(--primary); color: var(--primary-foreground); }
+.ka-compose button:hover:not(:disabled) { background: color-mix(in srgb, var(--primary), var(--foreground) 15%); }
+.ka-compose button:disabled { background: var(--background); color: var(--muted-foreground); }
+.ka-compose-hint { display: block; margin-top: 8px; text-align: center; font-size: 12px; }
+
+.ka-source { width: min(340px, 31vw); flex: 0 0 min(340px, 31vw); overflow-y: auto; padding: 20px; border-left: 1px solid var(--border); background: var(--surface); }
+.ka-source.ka-source-sheet { position: fixed; inset: 0 0 0 auto; width: min(400px, 92vw); max-width: none; height: 100%; }
+@media (prefers-reduced-motion: no-preference) {
+  .ka-source-sheet[data-state="open"] { animation: ka-source-in .18s ease-out; }
+  @keyframes ka-source-in { from { transform: translateX(100%); } }
+}
+.ka-source-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.ka-source h2 { margin: 4px 0 0; font-size: 18px; line-height: 1.4; overflow-wrap: anywhere; }
+.ka-source p { margin: 8px 0 0; font-size: 14px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ka-source p[role="alert"] { color: var(--destructive); }
+.ka-source small { color: var(--muted-foreground); font-size: 12px; }
+.ka-dialog-actions { display: flex; justify-content: flex-end; gap: 9px; }
+
+@media (max-width: 950px) {
+  .ka-sidebar { width: 220px; flex-basis: 220px; }
+}
+@media (max-width: 650px) {
+  .ka-sidebar { position: absolute; inset: 0 auto 0 0; z-index: 4; width: min(280px, 88vw); box-shadow: 12px 0 40px #111b1430; }
+  .ka-main header { padding-inline: 14px; }
+  .ka-messages { padding: 20px 14px; }
+  .ka-compose-wrap, .ka-error, .ka-thinking { width: calc(100% - 28px); }
+  .ka-compose-hint { display: none; }
+}
+@media (max-width: 400px) {
+  .ka-status { display: none; }
+}

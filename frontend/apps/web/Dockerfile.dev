@@ -1,0 +1,16 @@
+FROM node:24-alpine
+RUN corepack enable
+WORKDIR /repo/frontend
+
+COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
+COPY frontend/packages/api-client/package.json ./packages/api-client/package.json
+COPY frontend/packages/ui/package.json ./packages/ui/package.json
+COPY frontend/apps/web/package.json ./apps/web/package.json
+RUN pnpm install --frozen-lockfile
+
+COPY frontend/packages/api-client ./packages/api-client
+COPY frontend/packages/ui ./packages/ui
+COPY frontend/apps/web ./apps/web
+
+EXPOSE 3000
+CMD ["pnpm", "--filter", "@knowledge-agent/web", "exec", "next", "dev", "--hostname", "0.0.0.0"]

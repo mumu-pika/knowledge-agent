@@ -1,0 +1,65 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@source "./";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@layer base {
+  :where(h1, h2, p) { margin: 0; }
+  :where(button) { background: transparent; }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-muted: var(--background);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-secondary: var(--accent);
+  --color-secondary-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+}
+
+:root {
+  color-scheme: light;
+  --background: #f6f7f4;
+  --surface: #ffffff;
+  --foreground: #1f2722;
+  --muted-foreground: #546158;
+  --border: #d9e0d9;
+  --input: #87978b;
+  --primary: #28563f;
+  --primary-foreground: #ffffff;
+  --ring: #2e6949;
+  --accent: #e6efe7;
+  --destructive: #a33131;
+  --radius: 0.625rem;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #151b17;
+  --surface: #1c241e;
+  --foreground: #ecf1eb;
+  --muted-foreground: #aebbb0;
+  --border: #344139;
+  --input: #718478;
+  --primary: #a9d5b7;
+  --primary-foreground: #14231a;
+  --ring: #9acdaa;
+  --accent: #293c30;
+  --destructive: #ff9b9b;
+}
