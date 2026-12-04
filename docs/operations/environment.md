@@ -56,6 +56,8 @@ ALLOW_INTERNAL_MODEL_HTTP=true
 
 ## 运行参数
 
+独立运行 API 镜像时，`PORT` 指定监听端口，缺省为 8000。Vercel Preview 在构建时读取 `STAGING_API_ORIGIN`，将同源 `/api` 转发到对应 HTTPS 测试后端。这两个变量按部署环境设置。 [staging 配置](cicd-and-staging.zh-CN.md)
+
 `.env.example` 的第 6 组是可选的运行参数。`API_WORKERS=1` 表示一个 API 进程；每个进程最多使用 `DB_POOL_SIZE + DB_MAX_OVERFLOW` 个数据库连接，因此增加进程数前需核对 PostgreSQL 连接上限和模型服务额度。`QUESTION_RUN_BUDGET_SECONDS=45` 是软预算：每次模型调用按剩余时间设置超时，但已经发出的同步调用不能保证在第 45 秒强制中断。`MAX_SEARCH_CALLS=2` 控制单次问答的检索次数。
 
 `LOGIN_MAX_FAILURES=5` 与 `LOGIN_WINDOW_SECONDS=60` 控制登录失败限速。内置计数器只在单个 API 进程内生效；多个进程或实例部署时，应在网关或共享存储设置统一限速。修改这些值后需要重新创建 API 容器，参见 README 中的 `.env` 重载命令。

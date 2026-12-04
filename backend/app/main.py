@@ -1,9 +1,10 @@
 import os
 
 import httpx
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
+from starlette.middleware.base import RequestResponseEndpoint
 
 from app.api.auth import router as auth_router
 from app.api.conversations import router as conversations_router
@@ -19,6 +20,14 @@ if web_origin:
 app.include_router(auth_router)
 app.include_router(conversations_router)
 app.include_router(qa_router)
+
+
+@app.middleware("http")
+async def disable_api_caching(request: Request, call_next: RequestResponseEndpoint) -> Response:
+    response = await call_next(request)
+    if request.url.path == "/api" or request.url.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "private, no-store"
+    return response
 
 
 @app.get("/health/live")

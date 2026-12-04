@@ -4,13 +4,14 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test next.config.test.mjs",
     "build": "next build",
     "start": "next start"
   },
   "dependencies": {
     "@knowledge-agent/api-client": "workspace:*",
     "@knowledge-agent/ui": "workspace:*",
-    "next": "^16.4.2",
+    "next": "^16.4.6",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

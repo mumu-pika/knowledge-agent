@@ -49,12 +49,18 @@ def test_desktop_login_cannot_read_another_users_conversation() -> None:
 def test_web_cookie_requires_csrf_header_for_mutation() -> None:
     client, db = make_client()
     try:
+        unauthenticated = client.get("/api/auth/session")
+        assert unauthenticated.status_code == 401
+        assert unauthenticated.headers["Cache-Control"] == "private, no-store"
         login = client.post("/api/auth/login", json={
             "tenant_id": "acme", "username": "alice", "password": "secret", "client": "web"
         })
         assert login.status_code == 200
+        assert login.headers["Cache-Control"] == "private, no-store"
         assert "access_token" not in login.json()
-        assert client.get("/api/auth/session").json()["user_id"] == "alice"
+        session = client.get("/api/auth/session")
+        assert session.json()["user_id"] == "alice"
+        assert session.headers["Cache-Control"] == "private, no-store"
         assert client.post("/api/conversations", json={"title": "Mine"}).status_code == 403
         csrf = login.json()["csrf_token"]
         assert client.post("/api/conversations", json={"title": "Mine"}, headers={"X-CSRF-Token": csrf}).status_code == 201

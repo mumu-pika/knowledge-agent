@@ -11,6 +11,7 @@
 
 ## Operations / 运行维护
 
+- [CI/CD and staging](operations/cicd-and-staging.zh-CN.md) 收录 GitHub Actions 检查、Vercel Preview 配置及通用后端发布步骤。
 - [Deployment](operations/deployment.md)：部署架构与运行要求。
 - [Environment configuration](operations/environment.md)：环境变量与模型地址配置。
 - [Database migrations](operations/migrations.md)：初始迁移、旧版本合并及现有数据库处理。
